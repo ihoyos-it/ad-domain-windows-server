@@ -37,57 +37,57 @@ Tres departamentos, cada uno con su unidad organizativa (OU), dos usuarios y un 
 
 Máquina `SRV-DC01` con 4 GB de RAM, 2 procesadores y 50 GB de disco, sin instalación desatendida para hacer el proceso a mano.
 
-![Creación de la VM](capturas/01-crear-vm.png)
+![Creación de la VM](ad-domain/capturas/01-crear-vm.png)
 
 Dos adaptadores de red: el NAT para tener salida a internet y la red interna `red-lab` para la red del laboratorio.
 
-![Configuración de red](capturas/02-configuracion-red.png)
+![Configuración de red](ad-domain/capturas/02-configuracion-red.png)
 
 ### 2. Instalación de Windows Server
 
 Edición Windows Server 2022 Standard Evaluation con Experiencia de escritorio.
 
-![Selección de edición](capturas/03-instalacion-edicion.png)
+![Selección de edición](ad-domain/capturas/03-instalacion-edicion.png)
 
-![Escritorio del servidor](capturas/04-escritorio-servidor.png)
+![Escritorio del servidor](ad-domain/capturas/04-escritorio-servidor.png)
 
 ### 3. IP fija y nombre del servidor
 
 Un controlador de dominio necesita una IP que no cambie. Configuré `192.168.10.10/24` en el adaptador de la red interna, con el DNS apuntando a `127.0.0.1`, porque el propio servidor será el DNS del dominio.
 
-![IP fija](capturas/05-ip-fija.png)
+![IP fija](ad-domain/capturas/05-ip-fija.png)
 
 Cambié el nombre del equipo a `SRV-DC01` y reinicié.
 
-![Nombre del equipo](capturas/06-nombre-equipo.png)
+![Nombre del equipo](ad-domain/capturas/06-nombre-equipo.png)
 
 ### 4. Instalación de Active Directory y creación del dominio
 
 Instalé el rol **Servicios de dominio de Active Directory** y promocioné el servidor a controlador de dominio, creando un bosque nuevo llamado `empresa.local`.
 
-![Instalación del rol AD DS](capturas/07-instalacion-rol-adds.png)
+![Instalación del rol AD DS](ad-domain/capturas/07-instalacion-rol-adds.png)
 
-![Asistente de configuración del dominio](capturas/08-asistente-dominio.png)
+![Asistente de configuración del dominio](ad-domain/capturas/08-asistente-dominio.png)
 
 Tras el reinicio, el dominio aparece en **Usuarios y equipos de Active Directory**.
 
-![Dominio creado](capturas/09-dominio-creado.png)
+![Dominio creado](ad-domain/capturas/09-dominio-creado.png)
 
 ### 5. Unidades organizativas, usuarios y grupos
 
 Creé las tres OU, los seis usuarios y un grupo de seguridad global por departamento, añadiendo cada usuario al grupo de su departamento.
 
-![Unidades organizativas](capturas/10-unidades-organizativas.png)
+![Unidades organizativas](ad-domain/capturas/10-unidades-organizativas.png)
 
-![Usuarios creados](capturas/11-usuarios-creados.png)
+![Usuarios creados](ad-domain/capturas/11-usuarios-creados.png)
 
-![Miembros de un grupo](capturas/12-grupo-miembros.png)
+![Miembros de un grupo](ad-domain/capturas/12-grupo-miembros.png)
 
 ### 6. Carpetas compartidas y permisos
 
 Una carpeta por departamento dentro de `C:\Empresa`.
 
-![Carpetas creadas](capturas/13-carpetas-creadas.png)
+![Carpetas creadas](ad-domain/capturas/13-carpetas-creadas.png)
 
 Cada carpeta usa dos capas de permisos:
 
@@ -100,9 +100,9 @@ Cada carpeta usa dos capas de permisos:
 | `C:\Empresa\Ventas` | `GG_Ventas` | Modificar |
 | `C:\Empresa\IT` | `GG_IT` | Modificar |
 
-![Permisos del recurso compartido](capturas/14-permisos-compartir.png)
+![Permisos del recurso compartido](ad-domain/capturas/14-permisos-compartir.png)
 
-![Permisos de seguridad NTFS](capturas/15-permisos-seguridad.png)
+![Permisos de seguridad NTFS](ad-domain/capturas/15-permisos-seguridad.png)
 
 ### 7. Directivas de grupo (GPO)
 
@@ -115,11 +115,11 @@ Cada carpeta usa dos capas de permisos:
 
 El bloqueo del Panel de control solo se aplica a Ventas. IT queda sin restricción, porque es el departamento técnico.
 
-![GPO del Panel de control](capturas/16-gpo-panel-control.png)
+![GPO del Panel de control](ad-domain/capturas/16-gpo-panel-control.png)
 
-![GPO de unidad de red](capturas/17-gpo-unidad-red.png)
+![GPO de unidad de red](ad-domain/capturas/17-gpo-unidad-red.png)
 
-![GPO vinculadas a cada OU](capturas/18-gpo-vinculadas.png)
+![GPO vinculadas a cada OU](ad-domain/capturas/18-gpo-vinculadas.png)
 
 ## Comprobaciones
 
@@ -129,11 +129,11 @@ Con el **Modelado de directivas de grupo** simulé qué políticas recibiría ca
 
 - `cruiz` (Ventas) recibe `GPO_Ventas_BloquearPanelControl` y `GPO_Ventas_UnidadRed`.
 
-![Modelado para cruiz](capturas/19-modelado-cruiz.png)
+![Modelado para cruiz](ad-domain/capturas/19-modelado-cruiz.png)
 
 - `jpuig` (IT) recibe solo `GPO_IT_UnidadRed`, sin el bloqueo del Panel de control.
 
-![Modelado para jpuig](capturas/20-modelado-jpuig.png)
+![Modelado para jpuig](ad-domain/capturas/20-modelado-jpuig.png)
 
 ### Acceso a las carpetas
 
@@ -141,11 +141,11 @@ Con la pestaña **Acceso efectivo** comprobé los permisos reales de `cruiz`.
 
 - En `C:\Empresa\Ventas` tiene permisos de Modificar.
 
-![Acceso de cruiz a Ventas](capturas/21-acceso-cruiz-ventas.png)
+![Acceso de cruiz a Ventas](ad-domain/capturas/21-acceso-cruiz-ventas.png)
 
 - En `C:\Empresa\IT` no tiene ningún permiso.
 
-![Acceso de cruiz a IT](capturas/22-acceso-cruiz-it.png)
+![Acceso de cruiz a IT](ad-domain/capturas/22-acceso-cruiz-it.png)
 
 ## Limitaciones y mejoras
 
@@ -164,5 +164,6 @@ Como mejora, queda crear un cliente Windows desde ISO, unirlo al dominio e inici
 
 ```
 README.md
-capturas/
+ad-domain/
+└── capturas/
 ```
